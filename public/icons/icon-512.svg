@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!-- Background with rounded corners -->
+  <rect width="512" height="512" rx="100" ry="100" fill="#1a1a2e"/>
+  
+  <!-- FPS Text -->
+  <text x="256" y="330" font-family="Arial, sans-serif" font-size="220" font-weight="bold" fill="white" text-anchor="middle">FPS</text>
+</svg>

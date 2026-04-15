@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="FPS Issues">
+  <meta name="theme-color" content="#1a1a2e">
+  <meta name="description" content="FPS Field Issues - capture and track field issues">
+
+  <link rel="manifest" href="/manifest.json">
+  <link rel="apple-touch-icon" href="/icons/icon-192.svg">
+  <link rel="stylesheet" href="/css/app.css">
+
+  <title>FPS Field Issues</title>
+</head>
+<body>
+
+  <!-- Offline / Online status indicator -->
+  <div id="offline-bar" class="offline-bar hidden">You are offline — issues will sync when reconnected</div>
+
+  <!-- ===== SCREEN 1: SETTINGS ===== -->
+  <div id="screen-settings" class="screen">
+    <header class="screen-header">
+      <button id="btn-settings-back" class="header-btn" aria-label="Back">&larr;</button>
+      <h1>Settings</h1>
+      <div class="header-spacer"></div>
+    </header>
+
+    <div class="screen-body settings-body">
+      <label class="field-label" for="input-fitter-name">Fitter Name</label>
+      <input id="input-fitter-name" class="field-input" type="text" placeholder="Enter your name" autocomplete="name">
+
+      <label class="field-label" for="select-project">Current Project</label>
+      <div class="project-selector-row">
+        <select id="select-project" class="field-input field-select">
+          <option value="" disabled selected>Select a project</option>
+        </select>
+        <button id="btn-add-project" class="icon-btn" aria-label="Add project">+</button>
+      </div>
+
+      <!-- Add / Edit project panel (toggled) -->
+      <div id="project-form-panel" class="project-form-panel hidden">
+        <label class="field-label" for="input-project-number">Project Number</label>
+        <input id="input-project-number" class="field-input" type="text" placeholder="e.g. 2024-0137">
+        <label class="field-label" for="input-project-name">Project Name</label>
+        <input id="input-project-name" class="field-input" type="text" placeholder="e.g. Building A Fitout">
+        <div class="project-form-actions">
+          <button id="btn-save-project" class="btn btn-primary">Save Project</button>
+          <button id="btn-cancel-project" class="btn btn-secondary">Cancel</button>
+          <button id="btn-delete-project" class="btn btn-danger hidden">Delete</button>
+        </div>
+      </div>
+
+      <button id="btn-edit-project" class="btn btn-secondary btn-full hidden">Edit Selected Project</button>
+
+      <label class="field-label" for="input-server-url">Server URL</label>
+      <input id="input-server-url" class="field-input" type="url" placeholder="https://...">
+
+      <div class="settings-spacer"></div>
+      <button id="btn-save-settings" class="btn btn-primary btn-full">Save Settings</button>
+    </div>
+  </div>
+
+  <!-- ===== SCREEN 2: CAMERA (default) ===== -->
+  <div id="screen-camera" class="screen active">
+    <header class="screen-header camera-header">
+      <button id="btn-hamburger" class="header-btn hamburger-btn" aria-label="Menu">
+        <span class="hamburger-line"></span>
+        <span class="hamburger-line"></span>
+        <span class="hamburger-line"></span>
+      </button>
+      <span id="camera-project-name" class="header-title">No Project Selected</span>
+      <div class="header-spacer"></div>
+    </header>
+
+    <div class="screen-body camera-body">
+      <video id="camera-viewfinder" autoplay playsinline muted></video>
+      <canvas id="camera-capture-canvas" class="hidden"></canvas>
+    </div>
+
+    <div class="camera-controls">
+      <button id="btn-snap" class="btn-snap" aria-label="Take photo">SNAP</button>
+    </div>
+  </div>
+
+  <!-- ===== SCREEN 3: MARKUP ===== -->
+  <div id="screen-markup" class="screen">
+    <header class="screen-header">
+      <button id="btn-markup-back" class="header-btn" aria-label="Back">&larr;</button>
+      <h1>Mark Up Photo</h1>
+      <button id="btn-markup-next" class="header-btn header-btn-text">Next &rarr;</button>
+    </header>
+
+    <div class="screen-body markup-body">
+      <canvas id="markup-canvas"></canvas>
+    </div>
+
+    <div class="markup-toolbar">
+      <button id="btn-draw-red" class="tool-btn color-btn active" data-color="#e94560" aria-label="Red pen">
+        <span class="color-swatch" style="background:#e94560"></span>
+      </button>
+      <button id="btn-draw-yellow" class="tool-btn color-btn" data-color="#ffc107" aria-label="Yellow pen">
+        <span class="color-swatch" style="background:#ffc107"></span>
+      </button>
+      <button id="btn-draw-blue" class="tool-btn color-btn" data-color="#2196f3" aria-label="Blue pen">
+        <span class="color-swatch" style="background:#2196f3"></span>
+      </button>
+      <div class="toolbar-divider"></div>
+      <button id="btn-undo" class="tool-btn" aria-label="Undo">Undo</button>
+      <button id="btn-clear" class="tool-btn" aria-label="Clear markups">Clear</button>
+    </div>
+  </div>
+
+  <!-- ===== SCREEN 4: DETAILS ===== -->
+  <div id="screen-details" class="screen">
+    <header class="screen-header">
+      <button id="btn-details-back" class="header-btn" aria-label="Back">&larr;</button>
+      <h1>Issue Details</h1>
+      <div class="header-spacer"></div>
+    </header>
+
+    <div class="screen-body details-body">
+      <label class="field-label" for="input-room">Room Name / Number</label>
+      <div class="input-with-mic">
+        <input id="input-room" class="field-input field-input-large" type="text" placeholder="e.g. Kitchen, Room 204">
+        <button id="btn-mic-room" class="mic-btn" aria-label="Voice input for room">
+          <svg class="mic-icon" viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm-1-9a1 1 0 0 1 2 0v6a1 1 0 0 1-2 0V5zm6 6c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/></svg>
+        </button>
+      </div>
+
+      <label class="field-label" for="input-notes">Notes (optional)</label>
+      <div class="input-with-mic">
+        <textarea id="input-notes" class="field-input field-textarea" placeholder="Describe the issue..." rows="4"></textarea>
+        <button id="btn-mic-notes" class="mic-btn" aria-label="Voice input for notes">
+          <svg class="mic-icon" viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm-1-9a1 1 0 0 1 2 0v6a1 1 0 0 1-2 0V5zm6 6c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/></svg>
+        </button>
+      </div>
+
+      <div class="details-spacer"></div>
+      <button id="btn-done" class="btn btn-success btn-full">DONE — Save Issue</button>
+    </div>
+  </div>
+
+  <!-- ===== SCREEN 5: ISSUES LIST ===== -->
+  <div id="screen-issues" class="screen">
+    <header class="screen-header">
+      <button id="btn-issues-back" class="header-btn" aria-label="Back">&larr;</button>
+      <h1>Saved Issues</h1>
+      <button id="btn-sync-now" class="header-btn header-btn-text">Sync Now</button>
+    </header>
+
+    <div id="issues-sync-status" class="sync-status-bar hidden"></div>
+
+    <div class="screen-body issues-body">
+      <div id="issues-list" class="issues-list">
+        <!-- Issue cards rendered here by JS -->
+      </div>
+      <div id="issues-empty" class="issues-empty">
+        <p>No issues captured yet.</p>
+        <p class="issues-empty-hint">Tap the camera to get started.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== HAMBURGER SLIDE-IN MENU ===== -->
+  <div id="menu-overlay" class="menu-overlay hidden"></div>
+  <nav id="slide-menu" class="slide-menu">
+    <div class="menu-header">
+      <span class="menu-title">FPS Field Issues</span>
+      <button id="btn-menu-close" class="header-btn" aria-label="Close menu">&times;</button>
+    </div>
+    <ul class="menu-list">
+      <li><button id="menu-camera" class="menu-item">Camera</button></li>
+      <li><button id="menu-issues" class="menu-item">Saved Issues</button></li>
+      <li><button id="menu-settings" class="menu-item">Settings</button></li>
+    </ul>
+    <div class="menu-footer">
+      <span id="menu-fitter-name" class="menu-fitter"></span>
+      <span id="menu-project-info" class="menu-project"></span>
+    </div>
+  </nav>
+
+  <!-- ===== TOAST NOTIFICATION ===== -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <!-- ===== JS MODULES ===== -->
+  <script src="/js/storage.js"></script>
+  <script src="/js/camera.js"></script>
+  <script src="/js/markup.js"></script>
+  <script src="/js/sync.js"></script>
+  <script src="/js/app.js"></script>
+
+  <script>
+    // Register service worker
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('/sw.js').then(function (reg) {
+          console.log('Service Worker registered, scope:', reg.scope);
+        }).catch(function (err) {
+          console.warn('Service Worker registration failed:', err);
+        });
+      });
+    }
+
+    // Pre-fill server URL on first load
+    (function () {
+      var serverInput = document.getElementById('input-server-url');
+      if (serverInput && !serverInput.value) {
+        serverInput.value = window.location.origin;
+      }
+    })();
+  </script>
+</body>
+</html>
